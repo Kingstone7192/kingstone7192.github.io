@@ -3,13 +3,14 @@
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Loading...</title>
+ <title>Loading Game...</title>
  <style>
   html, body {
    margin: 0;
    padding: 0;
    height: 100%;
    overflow: hidden;
+   background: #000;
   }
   iframe {
    width: 100%;
@@ -20,6 +21,39 @@
  </style>
 </head>
 <body>
- <iframe src="./street_hoops_3d_chromebook_basketball.html" allowfullscreen></iframe>
+ <iframe id="game-frame" allowfullscreen></iframe>
+
+ <script>
+  const USERNAME = "Kingstone7192";
+  const REPO = "kingstone7192.github.io";
+  const FOLDER_PATH = "";
+
+  async function loadGame() {
+   const apiUrl = `https://github.com{USERNAME}/${REPO}/contents/${FOLDER_PATH}`;
+   try {
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error("Repo not found or rate limited");
+    
+    const files = await res.json();
+    const gameFile = files.find(f => 
+     f.name.toLowerCase().endsWith(".html") && 
+     f.name.toLowerCase() !== "index.html"
+    );
+
+    if (gameFile) {
+     const frame = document.getElementById("game-frame");
+     frame.src = `./${encodeURIComponent(gameFile.name)}`;
+     frame.onload = () => frame.contentWindow.focus();
+    } else {
+     document.body.innerHTML = "<p style='color:white;font-family:sans-serif;padding:20px;'>No game HTML file found.</p>";
+    }
+   } catch (err) {
+    document.body.innerHTML = "<p style='color:white;font-family:sans-serif;padding:20px;'>Failed to load game file. Make sure the repository is public.</p>";
+   }
+  }
+
+  loadGame();
+ </script>
 </body>
 </html>
+
